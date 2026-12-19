@@ -1,0 +1,21 @@
+# --- secrets: NEVER upload these ---
+.env
+nginx/certs/
+*.pem
+*.key
+
+# --- big or generated files ---
+data/
+*.csv
+*.joblib
+node_modules/
+dist/
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# --- editor / OS junk ---
+.vscode/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>BlackBox-IDS</title>
+<style>
+  body{font-family:Segoe UI,Arial;background:#0f172a;color:#e2e8f0;display:flex;align-items:center;justify-content:center;height:100vh;margin:0}
+  .card{background:#1e293b;padding:32px 40px;border-radius:12px;text-align:center}
+  .ok{color:#4ade80}.bad{color:#f87171}
+</style></head>
+<body><div class="card">
+  <h1>BlackBox-IDS</h1>
+  <p>Phase 1 placeholder page (the React dashboard replaces this in Phase 8)</p>
+  <p>API: <b id="api">checking...</b> &nbsp; Database: <b id="db">checking...</b></p>
+</div>
+<script>
+fetch("/api/health").then(r => r.json()).then(d => {
+  const a = document.getElementById("api"), b = document.getElementById("db");
+  a.textContent = d.status; a.className = "ok";
+  b.textContent = d.database; b.className = d.database === "connected" ? "ok" : "bad";
+}).catch(() => { const a = document.getElementById("api"); a.textContent = "not reachable"; a.className = "bad"; });
+</script>
+</body></html>
