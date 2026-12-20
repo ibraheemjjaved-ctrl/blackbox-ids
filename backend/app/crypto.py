@@ -4,6 +4,7 @@ encrypt / decrypt : AES-256-GCM, used for IP addresses and payloads before they 
 blind_index       : HMAC-SHA256 fingerprint, lets us search for an IP without decrypting every row
 mask_ip           : hides part of an IP for Guest users
 """
+import functools
 import hashlib
 import hmac
 import ipaddress
@@ -14,6 +15,7 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 NONCE_SIZE = 12  # bytes; the standard size for AES-GCM
 
 
+@functools.lru_cache(maxsize=None)          # read each key from .env only once
 def _load_key(name: str) -> bytes:
     """Read a 256-bit key (64 hex characters) from the environment (.env file)."""
     value = os.environ.get(name, "").strip()
@@ -36,11 +38,16 @@ def _index_key() -> bytes:
     return _load_key("INDEX_KEY")
 
 
+@functools.lru_cache(maxsize=1)
+def _cipher() -> AESGCM:
+    return AESGCM(_data_key())
+
+
 def encrypt(text: str) -> bytes:
     """Text -> nonce + ciphertext + tag. A fresh random nonce every time,
     so the same IP encrypts to different bytes on every row."""
     nonce = os.urandom(NONCE_SIZE)
-    return nonce + AESGCM(_data_key()).encrypt(nonce, text.encode("utf-8"), None)
+    return nonce + _cipher().encrypt(nonce, text.encode("utf-8"), None)
 
 
 def decrypt(blob: bytes) -> str:
@@ -48,7 +55,7 @@ def decrypt(blob: bytes) -> str:
     if the data was changed in any way or the key is wrong."""
     blob = bytes(blob)
     nonce, ciphertext = blob[:NONCE_SIZE], blob[NONCE_SIZE:]
-    return AESGCM(_data_key()).decrypt(nonce, ciphertext, None).decode("utf-8")
+    return _cipher().decrypt(nonce, ciphertext, None).decode("utf-8")
 
 
 def blind_index(ip: str) -> str:
