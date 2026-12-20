@@ -1,8 +1,11 @@
-"""BlackBox-IDS API - Phase 1 health check + Phase 2 database overview."""
+"""BlackBox-IDS API - Phase 1 health check, Phase 2 database overview, Phase 3 encryption self-test."""
 import os
 
 import psycopg
+from cryptography.exceptions import InvalidTag
 from fastapi import FastAPI
+
+from app import crypto
 
 app = FastAPI(
     title="BlackBox-IDS API",
@@ -53,3 +56,38 @@ def db_overview():
         if parent:
             partitions.setdefault(parent, []).append(name)
     return {"tables": tables, "partitions": partitions}
+
+
+@app.get("/api/crypto/selftest")
+def crypto_selftest():
+    """Shows that encryption works, without saving anything.
+    (Temporary: will be locked to Admins in Phase 7.)"""
+    sample_ip = "192.168.43.10"
+    try:
+        enc1 = crypto.encrypt(sample_ip)
+        enc2 = crypto.encrypt(sample_ip)
+        decrypted = crypto.decrypt(enc1)
+
+        tampered = bytearray(enc1)
+        tampered[-1] ^= 0x01            # change a single bit of the stored data
+        try:
+            crypto.decrypt(bytes(tampered))
+            tamper_result = "NOT detected (problem!)"
+        except InvalidTag:
+            tamper_result = "detected and rejected"
+
+        return {
+            "original_ip": sample_ip,
+            "encrypted_1 (what the database stores)": enc1.hex(),
+            "encrypted_2 (same IP, encrypted again)": enc2.hex(),
+            "same_ip_gives_different_ciphertext": enc1 != enc2,
+            "decrypted_back": decrypted,
+            "decryption_correct": decrypted == sample_ip,
+            "blind_index_1": crypto.blind_index(sample_ip),
+            "blind_index_2": crypto.blind_index(sample_ip),
+            "blind_index_is_repeatable": crypto.blind_index(sample_ip) == crypto.blind_index(sample_ip),
+            "guest_sees": crypto.mask_ip(sample_ip),
+            "tampering": tamper_result,
+        }
+    except RuntimeError as e:          # a key is missing or wrong in .env
+        return {"error": str(e)}
