@@ -1,0 +1,105 @@
+{
+  "model": "RandomForestClassifier + IsolationForest",
+  "trees": 200,
+  "features": [
+    "packets",
+    "bytes",
+    "avg_size",
+    "unique_dst_ports",
+    "syn_count",
+    "syn_ratio",
+    "rst_count",
+    "tcp_count",
+    "udp_count",
+    "icmp_count",
+    "top_port",
+    "top_port_share"
+  ],
+  "recordings": 4,
+  "rows_used_per_label": {
+    "Normal": 4492,
+    "BruteForce": 54,
+    "Flood": 50,
+    "PortScan": 34
+  },
+  "train_rows": 3704,
+  "test_rows": 926,
+  "accuracy": 1.0,
+  "per_class": {
+    "Normal": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 898.0
+    },
+    "PortScan": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 7.0
+    },
+    "Flood": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 10.0
+    },
+    "BruteForce": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 11.0
+    }
+  },
+  "confusion_matrix": {
+    "labels": [
+      "Normal",
+      "PortScan",
+      "Flood",
+      "BruteForce"
+    ],
+    "matrix": [
+      [
+        898,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        7,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        10,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        11
+      ]
+    ]
+  },
+  "feature_importance": {
+    "packets": 0.1061,
+    "bytes": 0.0642,
+    "avg_size": 0.0509,
+    "unique_dst_ports": 0.0474,
+    "syn_count": 0.1659,
+    "syn_ratio": 0.18,
+    "rst_count": 0.0,
+    "tcp_count": 0.1249,
+    "udp_count": 0.0016,
+    "icmp_count": 0.0,
+    "top_port": 0.1858,
+    "top_port_share": 0.073
+  },
+  "attack_windows_flagged_unusual": 0.0,
+  "training_seconds": 0.9,
+  "trained_at": "2026-12-20T14:33:52.744784+00:00"
+}
