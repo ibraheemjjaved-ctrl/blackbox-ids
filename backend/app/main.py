@@ -1,4 +1,4 @@
-"""BlackBox-IDS API - Phase 1 health check, Phase 2 database overview, Phase 3 encryption self-test."""
+"""BlackBox-IDS API - health check (P1), database overview (P2), encryption self-test (P3), dataset stats (P4)."""
 import os
 
 import psycopg
@@ -91,3 +91,22 @@ def crypto_selftest():
         }
     except RuntimeError as e:          # a key is missing or wrong in .env
         return {"error": str(e)}
+
+
+@app.get("/api/db/stats")
+def db_stats():
+    """How many connections are stored, split by label and by source.
+    (Temporary: will be locked to Admins in Phase 7.)"""
+    with psycopg.connect(DB_CONN, connect_timeout=3) as conn:
+        total = conn.execute("SELECT count(*) FROM flows").fetchone()[0]
+        by_label = conn.execute(
+            "SELECT label, count(*) FROM flows GROUP BY label ORDER BY count(*) DESC").fetchall()
+        by_source = conn.execute(
+            "SELECT source, count(*) FROM flows GROUP BY source ORDER BY source").fetchall()
+        span = conn.execute("SELECT min(ts), max(ts) FROM flows WHERE source = 'cicids2017'").fetchone()
+    return {
+        "total_rows": total,
+        "by_label": {label: n for label, n in by_label},
+        "by_source": {src: n for src, n in by_source},
+        "dataset_time_range": {"from": span[0], "to": span[1]},
+    }
