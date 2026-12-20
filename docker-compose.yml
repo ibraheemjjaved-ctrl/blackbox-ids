@@ -26,6 +26,20 @@ services:
         condition: service_healthy   # wait until the database is really ready
     restart: unless-stopped
 
+  # Phase 4: one-off job that loads the CIC-IDS2017 dataset. Not started by "up".
+  # Run it with:  docker compose run --rm loader
+  loader:
+    build: ./backend
+    profiles: ["tools"]
+    env_file: .env
+    entrypoint: ["python", "-m", "app.load_cicids"]   # extra words after "run --rm loader" are passed to it
+    volumes:
+      - ./data:/data:ro                  # the project's data folder, read-only
+    networks: [private_net]
+    depends_on:
+      db:
+        condition: service_healthy
+
   db:
     image: postgres:17
     container_name: blackbox-db
